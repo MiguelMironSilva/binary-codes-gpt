@@ -1,6 +1,6 @@
 # Binary codes of length 17, distance 4, weight 5
 
-The bounds established here are **444 ≤ A(17,4,5) ≤ 473**.
+The bounds established here are **444 ≤ A(17,4,5) ≤ 472**.
 The exact value remains open in the sources checked. This search matched 444.
 
 [Milshtein's paper](https://doi.org/10.1007/s12095-022-00611-5) gives the lower bound.
@@ -12,7 +12,16 @@ Each word is a five-element set of coordinates. Two such sets may share at most
 three positions. Each uses five distinct four-subsets, so there can be at most
 C(17,4)/5 = 476 words.
 
-## Global upper bound: 473
+## Global upper bound of 472
+
+[The proof](upper-bound.md) rules out a maximal packing with 5, 10 or 15
+uncovered four-sets. Its key observation is that two points occurring in
+four or eight uncovered sets each cannot occur together in any of them.
+The proof uses the published nonexistence of S(4,5,17). It also identifies
+the only possible pattern of 20 uncovered four-sets if 472 is attainable.
+This argument has not been peer reviewed.
+
+### Earlier argument excluding 474 and 475
 
 The counting bound above is not attained: 476 words would form a Steiner
 system S(4,5,17), which [Östergård and Pottonen ruled out](https://pottonen.kapsi.fi/nonexistence.pdf).
@@ -50,8 +59,8 @@ covers 2, 3, or 4 of those 4-sets, without overlap.
    therefore uncovered, and that 5-set can be added as a block.
 
 Thus a packing of size 474 extends to 475 and then to 476, and a packing
-of size 475 extends directly to 476. Since 476 is impossible, the global
-upper bound is 473. This does not establish the exact value.
+of size 475 extends directly to 476. Since 476 is impossible, this earlier
+argument gives an upper bound of 473. This does not establish the exact value.
 
 ## Verify the results
 
@@ -61,6 +70,7 @@ Run from the repository root with Python 3.10 or newer. No packages are required
 python3 packing.py
 python3 count.py
 python3 radius.py
+python3 orbit_check.py
 ```
 
 * The two covers certify **conditional** maxima of 444. In each file weight-five rows
@@ -84,6 +94,27 @@ python3 radius.py
   Subcases test presence before absence. For each allowed union of omitted words
   the checker requires a single cover of all eligible choices.
 
+* The resumed search uses the saved 444-word code and the 19 orbits of the
+  374 common words under the 24 coordinate symmetries. It allows arbitrary
+  replacements inside any four orbits and of all 70 other words. Replacement
+  words need not respect any symmetry. All 3,876 choices have maximum 444.
+
+### Checking the orbit result
+
+In `data/orbit-covers.json` each row pairs a bit mask of released orbits
+with a proof. Orbits are sorted lexicographically as tuples of increasing
+integers. The unreleased common words must be present. A proof also covers
+any subset of its released orbits.
+
+For 118 rows a string selects one clique per sorted word in
+`results/search-444.txt`, using the letter convention above. For the three
+remaining rows, a list branches on absence or presence of one word. A
+dictionary gives clique centers and weights in millionths. Each candidate
+must receive total weight at least one. A clique contributes at most one
+selected word, so the sum of the weights bounds the packing size. The
+checker uses integer arithmetic throughout and checks all branches and
+all choices of four orbits.
+
 These computational results are restricted to the stated families and have
 not been peer reviewed. They do not establish global optimality.
 
@@ -100,4 +131,4 @@ g++ -std=c++17 -O3 search.cpp -o search
 python3 packing.py candidate.txt
 ```
 
-For future work, target changes that remove at least nine of the 374 forced words.
+Any improvement must omit at least nine of the 374 common words, spanning at least five orbits.
